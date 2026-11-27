@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Monitor FEN 2026 — Ejecución Presupuestal por Departamento y Programa</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --primary: #0f766e;
+      --secondary: #1d4ed8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+    }
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #115e59 100%);
+      color: #fff;
+      padding: 20px 24px;
+      border-bottom: 3px solid #14b8a6;
+    }
+    .header-wrap {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+    header h1 { font-size: 1.3rem; font-weight: 700; }
+    header p { font-size: 0.84rem; color: #cbd5e1; margin-top: 3px; }
+    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.22);
+      padding: 6px 12px; border-radius: 999px; font-size: 0.78rem;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #34d399; }
+    .btn {
+      background: #14b8a6; color: #042f2e; border: none;
+      padding: 8px 13px; border-radius: 8px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+    }
+    .btn:hover { background: #2dd4bf; }
+    .main { max-width: 1400px; margin: 0 auto; padding: 20px 24px 40px; }
+    .filters {
+      background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+      padding: 14px 16px; display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px; align-items: end; margin-bottom: 18px;
+    }
+    .field label {
+      display: block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 5px; letter-spacing: 0.03em;
+    }
+    .field select, .field input {
+      width: 100%; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 8px;
+      font-size: 0.84rem; color: var(--ink); background: #fff;
+    }
+    .btn-reset {
+      background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1;
+      padding: 8px 12px; border-radius: 8px; font-size: 0.8rem; font-weight: 600; cursor: pointer;
+    }
+    .btn-reset:hover { background: #e2e8f0; }
+    .kpis {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+      gap: 14px; margin-bottom: 18px;
+    }
+    .kpi {
+      background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 15px 18px;
+    }
+    .kpi .k-label { font-size: 0.72rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .kpi .k-val { font-size: 1.42rem; font-weight: 800; margin: 4px 0; }
+    .kpi .k-sub { font-size: 0.78rem; color: var(--muted); }
+    .kpi .k-sub strong { color: var(--primary); }
+    .grid-2 {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px; margin-bottom: 18px;
+    }
+    @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px;
+    }
+    .card-head {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      flex-wrap: wrap; gap: 10px; margin-bottom: 12px;
+    }
+    .card-head h2 { font-size: 1rem; font-weight: 700; }
+    .card-head p { font-size: 0.78rem; color: var(--muted); }
+    .chart-wrap { position: relative; height: 290px; width: 100%; }
+    .table-bar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; margin-bottom: 12px;
+    }
+    .table-bar input, .table-bar select {
+      padding: 7px 11px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.82rem;
+    }
+    .tbl-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    th {
+      background: #f8fafc; color: #334155; font-weight: 700; text-align: left;
+      padding: 10px 12px; border-bottom: 1px solid var(--line); cursor: pointer; white-space: nowrap;
+    }
+    th.num, td.num { text-align: right; }
+    td { padding: 9px 12px; border-bottom: 1px solid #f1f5f9; }
+    tr:hover td { background: #f8fafc; }
+    tfoot td { background: #f1f5f9; font-weight: 700; border-top: 2px solid #cbd5e1; }
+    .badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-weight: 700; font-size: 0.73rem; }
+    .b-hi { background: #dcfce7; color: #166534; }
+    .b-md { background: #fef3c7; color: #92400e; }
+    .b-lo { background: #fee2e2; color: #991b1b; }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; z-index: 100;
+      background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 10px;
+      font-size: 0.8rem; box-shadow: 0 8px 24px rgba(0,0,0,0.2); display: none;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-wrap">
+      <div>
+        <h1>Monitor de Ejecución Presupuestal — Emergencias FEN 2026</h1>
+        <p>Gobierno Nacional · Base Ejecución del Gasto de Emergencias - FEN 2026 - MEF</p>
+      </div>
+      <div class="header-actions">
+        <span class="pill"><span class="dot"></span><span id="dataStatus">Base Ejecución del Gasto de Emergencias - FEN 2026 - MEF</span></span>
+        <button class="btn" type="button" onclick="exportCleanCsv()">Descargar CSV</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="main">
+    <section class="filters">
+      <div class="field">
+        <label for="fSector">Sector</label>
+        <select id="fSector"><option value="ALL">Todos los sectores</option></select>
+      </div>
+      <div class="field">
+        <label for="fRegion">Departamento</label>
+        <select id="fRegion"><option value="ALL">Todos los departamentos</option></select>
+      </div>
+      <div class="field">
+        <label for="fPrograma">Programa Presupuestal</label>
+        <select id="fPrograma"><option value="ALL">Todos los programas</option></select>
+      </div>
+      <div class="field">
+        <label for="fTipo">Tipo Intervención</label>
+        <select id="fTipo">
+          <option value="ALL">Todos</option>
+          <option value="ACTIVIDAD">Actividad</option>
+          <option value="PROYECTO">Proyecto</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="fCategoria">Categoría de Gasto</label>
+        <select id="fCategoria">
+          <option value="ALL">Todas</option>
+          <option value="GASTO CORRIENTE">Gasto Corriente</option>
+          <option value="GASTO DE CAPITAL">Gasto de Capital</option>
+        </select>
+      </div>
+      <div>
+        <button class="btn-reset" type="button" onclick="resetAllFilters()">Restablecer</button>
+      </div>
+    </section>
+
+    <section class="kpis">
+      <div class="kpi">
+        <div class="k-label">Marco Presupuestal (PIM)</div>
+        <div class="k-val" id="kpiMarco">S/ 0</div>
+        <div class="k-sub"><span id="kpiRows">0</span> registros agrupados</div>
+      </div>
+      <div class="kpi">
+        <div class="k-label">Monto Certificado</div>
+        <div class="k-val" id="kpiCert">S/ 0</div>
+        <div class="k-sub"><strong id="kpiPctCert">0.0%</strong> del marco</div>
+      </div>
+      <div class="kpi">
+        <div class="k-label">Monto Devengado</div>
+        <div class="k-val" id="kpiDev">S/ 0</div>
+        <div class="k-sub"><strong id="kpiPctDev">0.0%</strong> ejecutado</div>
+      </div>
+      <div class="kpi">
+        <div class="k-label">Saldo por Ejecutar</div>
+        <div class="k-val" id="kpiSaldo">S/ 0</div>
+        <div class="k-sub"><strong id="kpiPctSaldo">0.0%</strong> pendiente</div>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Ejecución por Sector</h2>
+            <p>Marco vs. Devengado (S/ millones)</p>
+          </div>
+        </div>
+        <div class="chart-wrap"><canvas id="chartSector"></canvas></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Top 10 Departamentos</h2>
+            <p>Marco vs. Devengado (S/ millones)</p>
+          </div>
+        </div>
+        <div class="chart-wrap"><canvas id="chartRegion"></canvas></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>Consolidado: Programa Presupuestal × Departamento</h2>
+          <p>Haz clic en cualquier encabezado numérico para ordenar</p>
+        </div>
+      </div>
+      <div class="table-bar">
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <input id="tblSearch" type="text" placeholder="Buscar programa o departamento..." style="min-width:240px;" />
+          <select id="tblProgFilter"><option value="ALL">Todos los programas</option></select>
+        </div>
+        <span id="tblCount" style="font-size:0.78rem; color:var(--muted);"></span>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-col="progCode">Cód.</th>
+              <th data-col="progName">Programa Presupuestal</th>
+              <th data-col="region">Departamento</th>
+              <th class="num" data-col="marco">Marco (S/)</th>
+              <th class="num" data-col="cert">Certificado (S/)</th>
+              <th class="num" data-col="dev">Devengado (S/)</th>
+              <th class="num" data-col="saldo">Saldo (S/)</th>
+              <th class="num" data-col="pct">% Avance</th>
+            </tr>
+          </thead>
+          <tbody id="tblBody"></tbody>
+          <tfoot id="tblFoot"></tfoot>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const UBIGEO_DEPT = {
+      1: "AMAZONAS", 2: "ANCASH", 3: "APURIMAC", 4: "AREQUIPA", 5: "AYACUCHO",
+      6: "CAJAMARCA", 7: "CALLAO", 8: "CUSCO", 9: "HUANCAVELICA", 10: "HUANUCO",
+      11: "ICA", 12: "JUNIN", 13: "LA LIBERTAD", 14: "LAMBAYEQUE", 15: "LIMA",
+      16: "LORETO", 17: "MADRE DE DIOS", 18: "MOQUEGUA", 19: "PASCO", 20: "PIURA",
+      21: "PUNO", 22: "SAN MARTIN", 23: "TACNA", 24: "TUMBES", 25: "UCAYALI"
+    };
+
+    // Descarga index_v9.html desde los archivos generados arriba para obtener el arreglo completo de datos sin truncar.
+    const EMBEDDED_FEN = [];
+
+    function hydrateCompact(arr) {
+      return arr.map(x => ({
+        sector: String(x[0] || "").trim(),
+        pliego: String(x[1] || "").trim(),
+        ubigeo: parseInt(x[2], 10) || 0,
+        region: UBIGEO_DEPT[parseInt(x[2], 10)] || String(x[3] || "SIN CLASIFICAR").trim(),
+        fecha: String(x[4] || "").trim(),
+        dispositivo: String(x[5] || "").trim(),
+        progCode: parseInt(x[6], 10) || 0,
+        progName: String(x[7] || "").trim(),
+        tipo: String(x[8] || "").trim().toUpperCase(),
+        categoria: String(x[9] || "").trim().toUpperCase(),
+        marco: Number(x[10]) || 0,
+        cert: Number(x[11]) || 0,
+        comp: Number(x[12]) || 0,
+        dev: Number(x[13]) || 0,
+        saldo: Number(x[14]) || 0
+      }));
+    }
+
+    function parseCsvRows(rows) {
+      return rows.filter(r => r && r.MARCO_PRESUPUESTAL !== undefined).map(r => {
+        const ub = parseInt(r.DEPARTAMENTO_META, 10) || 0;
+        return {
+          sector: String(r.SECTOR_NOMBRE || "SIN SECTOR").trim(),
+          pliego: String(r.PLIEGO_NOMBRE || "SIN PLIEGO").trim(),
+          ubigeo: ub,
+          region: UBIGEO_DEPT[ub] || String(r.DEPARTAMENTO_META_NOMBRE_CORREGIDO || r.DEPARTAMENTO_META_NOMBRE || "SIN CLASIFICAR").trim(),
+          fecha: String(r.FECHA_PUBLICACION || "").trim(),
+          dispositivo: String(r.DISPOSITIVO_LEGAL_NOMBRE || "").trim(),
+          progCode: parseInt(r.PROGRAMA_PPTO, 10) || 0,
+          progName: String(r.PROGRAMA_PPTO_NOMBRE || "SIN PROGRAMA").trim(),
+          tipo: String(r.TIPO_ACT_PROY_NOMBRE || "").trim().toUpperCase(),
+          categoria: String(r.CATEGORIA_GASTO_NOMBRE || "").trim().toUpperCase(),
+          marco: parseFloat(r.MARCO_PRESUPUESTAL) || 0,
+          cert: parseFloat(r.MONTO_CERTIFICADO) || 0,
+          comp: parseFloat(r.MONTO_COMPROMETIDO_ANUAL) || 0,
+          dev: parseFloat(r.MONTO_DEVENGADO) || 0,
+          saldo: parseFloat(r.SALDO_EJECUCION) || 0
+        };
+      });
+    }
+
+    let records = hydrateCompact(EMBEDDED_FEN);
+    let sortCol = "marco";
+    let sortAsc = false;
+    let chartSec = null;
+    let chartReg = null;
+
+    const fmtSoles = (n) => "S/ " + Number(n || 0).toLocaleString("es-PE", { maximumFractionDigits: 0 });
+    const fmtPct = (dv, m) => (m > 0 ? ((dv / m) * 100).toFixed(1) + "%" : "0.0%");
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(window._tToast);
+      window._tToast = setTimeout(() => { el.style.display = "none"; }, 3000);
+    }
+
+    function populateSelects() {
+      const sectors = Array.from(new Set(records.map(r => r.sector))).sort();
+      const regions = Array.from(new Set(records.map(r => r.region))).sort();
+      const progs = Array.from(new Map(records.map(r => [r.progCode, `${r.progCode} - ${r
