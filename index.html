@@ -1,0 +1,869 @@
+<!-- ... existing code ... -->
+        <!-- Acciones rápidas: Cargar CSV nuevo y Restablecer filtros -->
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+          <label for="csvFileInput" class="cursor-pointer inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            <span>Cargar CSV del MEF</span>
+          </label>
+          <input id="csvFileInput" type="file" accept=".csv" class="hidden" />
+
+          <button id="downloadCleanCsvBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>Descargar fen_2026_limpio.csv</span>
+          </button>
+
+          <button id="resetFiltersBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors">
+            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>Restablecer filtros</span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </header>
+<!-- ... existing code ... -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <!-- Filtro Sector -->
+        <div>
+          <label for="filterSector" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">
+            Sector Institucional
+          </label>
+          <select id="filterSector" class="w-full rounded-lg border border-slate-300 bg-slate-50/60 px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+            <option value="ALL">Todos los sectores</option>
+          </select>
+        </div>
+
+        <!-- Filtro Región -->
+        <div>
+          <label for="filterRegion" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">
+            Región de Intervención (Ubigeo Real)
+          </label>
+          <select id="filterRegion" class="w-full rounded-lg border border-slate-300 bg-slate-50/60 px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+            <option value="ALL">Todas las regiones (25)</option>
+          </select>
+        </div>
+
+        <!-- Filtro Tipo Act/Proy -->
+        <div>
+          <label for="filterTipo" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">
+            Tipo de Intervención
+          </label>
+          <select id="filterTipo" class="w-full rounded-lg border border-slate-300 bg-slate-50/60 px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+            <option value="ALL">Todos (Actividades + Proyectos)</option>
+            <option value="ACTIVIDAD">Actividad (Emergencia / Operativo)</option>
+            <option value="PROYECTO">Proyecto (Obra de Inversión)</option>
+          </select>
+        </div>
+
+        <!-- Filtro Categoría de Gasto -->
+        <div>
+          <label for="filterCategoria" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">
+            Categoría de Gasto
+          </label>
+          <select id="filterCategoria" class="w-full rounded-lg border border-slate-300 bg-slate-50/60 px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+            <option value="ALL">Todas las categorías</option>
+            <option value="GASTO CORRIENTE">Gasto Corriente</option>
+            <option value="GASTO DE CAPITAL">Gasto de Capital</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Segunda fila de filtros: Dispositivo Legal y Exclusión de Sede Lima -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-3.5 mt-3.5 pt-3.5 border-t border-slate-100 items-end">
+        <div class="lg:col-span-2">
+          <label for="filterDispositivo" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">
+            Dispositivo Legal (Decreto de Urgencia / Decreto Supremo)
+          </label>
+          <select id="filterDispositivo" class="w-full rounded-lg border border-slate-300 bg-slate-50/60 px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+            <option value="ALL">Todos los dispositivos legales</option>
+          </select>
+        </div>
+
+        <div class="flex items-center justify-between lg:justify-end gap-3 bg-slate-50 border border-slate-200/80 rounded-lg px-3.5 py-2">
+          <span class="text-xs font-semibold text-slate-700">Excluir sede LIMA (Ubigeo 15):</span>
+          <button id="btnExcludeLimaGlobal" type="button" aria-pressed="false" class="inline-flex items-center gap-2 px-3 py-1 rounded-md text-xs font-bold border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition-colors">
+            <span id="excludeLimaDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+            <span id="excludeLimaLabel">Incluida</span>
+          </button>
+        </div>
+      </div>
+    </section>
+<!-- ... existing code ... -->
+    <!-- FILA 1 DE GRÁFICOS: SECTOR/PLIEGO Y DESTINO TERRITORIAL -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      
+      <!-- Visualización 1: Ejecución por Sector o Pliego -->
+      <div class="bg-white rounded-xl border border-slate-200/80 shadow-sm p-5 flex flex-col">
+        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-4">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Ejecución por Entidad (PIM vs. Devengado)</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Contraste entre presupuesto asignado neto y ejecución efectiva</p>
+          </div>
+          <!-- Toggle Sectores vs Pliegos -->
+          <div class="inline-flex rounded-lg bg-slate-100 p-1 shrink-0 self-start">
+            <button id="btnViewSectores" type="button" class="px-3 py-1.5 rounded-md text-xs font-semibold bg-white text-slate-900 shadow-sm transition-all">
+              Sectores
+            </button>
+            <button id="btnViewPliegos" type="button" class="px-3 py-1.5 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all">
+              Pliegos Ejecutores
+            </button>
+          </div>
+        </div>
+        <div class="relative flex-1 min-h-[340px] w-full">
+          <canvas id="chartEntidades"></canvas>
+        </div>
+      </div>
+
+      <!-- Visualización 2: Mapa Interactivo del Perú (25 Departamentos) -->
+      <div class="bg-white rounded-xl border border-slate-200/80 shadow-sm p-5 flex flex-col relative">
+        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-3">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Mapa Interactivo del Perú (25 Departamentos)</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Haz clic en un departamento para filtrar · Ubigeo real corregido</p>
+          </div>
+          <!-- Switch métrica del mapa -->
+          <div class="inline-flex rounded-lg bg-slate-100 p-1 shrink-0 self-start">
+            <button id="btnMapMetricMarco" type="button" class="px-2.5 py-1.5 rounded-md text-xs font-semibold bg-white text-slate-900 shadow-sm transition-all">
+              Marco (S/)
+            </button>
+            <button id="btnMapMetricAvance" type="button" class="px-2.5 py-1.5 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all">
+              % Avance
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center flex-1">
+          <!-- Lienzo SVG del Perú -->
+          <div class="sm:col-span-7 relative bg-slate-50/90 rounded-xl border border-slate-200/70 p-2 flex items-center justify-center min-h-[340px]">
+            <svg id="peruMapSvg" viewBox="0 0 420 520" class="w-full h-full max-h-[370px] select-none" role="img" aria-label="Mapa interactivo de los 25 departamentos del Perú">
+              <defs>
+                <filter id="deptShadow" x="-10%" y="-10%" width="120%" height="120%">
+                  <feDropShadow dx="0" dy="1.5" stdDeviation="1.2" flood-color="#0f172a" flood-opacity="0.14" />
+                </filter>
+              </defs>
+              <!-- Polígonos departamentales generados y estilizados dinámicamente -->
+              <g id="peruDepartmentsLayer" filter="url(#deptShadow)"></g>
+              <!-- Marcador destacado del Callao -->
+              <g id="callaoMarkerLayer"></g>
+            </svg>
+
+            <!-- Tooltip flotante del mapa -->
+            <div id="mapTooltip" class="hidden pointer-events-none fixed z-50 bg-slate-900/95 text-white px-3.5 py-2.5 rounded-xl shadow-2xl border border-slate-700 text-xs max-w-[240px] backdrop-blur-sm">
+              <div class="flex items-center justify-between gap-3 border-b border-slate-700/80 pb-1.5 mb-1.5">
+                <span id="mapTooltipTitle" class="font-bold text-sm text-white"></span>
+                <span id="mapTooltipUbigeo" class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-indigo-300"></span>
+              </div>
+              <div class="space-y-1 font-mono">
+                <div class="flex justify-between gap-3">
+                  <span class="font-sans text-slate-300">Marco PIM:</span>
+                  <span id="mapTooltipMarco" class="font-bold text-indigo-200"></span>
+                </div>
+                <div class="flex justify-between gap-3">
+                  <span class="font-sans text-slate-300">Devengado:</span>
+                  <span id="mapTooltipDev" class="font-bold text-emerald-300"></span>
+                </div>
+                <div class="flex justify-between gap-3">
+                  <span class="font-sans text-slate-300">% Avance:</span>
+                  <span id="mapTooltipPct" class="font-bold text-amber-300"></span>
+                </div>
+                <div class="flex justify-between gap-3 pt-1 border-t border-slate-800">
+                  <span class="font-sans text-slate-400">Partidas:</span>
+                  <span id="mapTooltipCount" class="text-slate-200"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ranking lateral compacto de regiones -->
+          <div class="sm:col-span-5 flex flex-col justify-between h-full bg-slate-50/60 rounded-xl border border-slate-200/70 p-3">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Top Regiones</span>
+                <span id="mapLegendLabel" class="text-[10px] font-semibold text-indigo-700">Marco Neto</span>
+              </div>
+              <div id="mapTopRegionsList" class="space-y-1.5 max-h-[255px] overflow-y-auto custom-scrollbar pr-1">
+                <!-- Lista interactiva inyectada -->
+              </div>
+            </div>
+
+            <!-- Leyenda de escala cromática -->
+            <div class="mt-3 pt-2.5 border-t border-slate-200/80">
+              <div class="flex justify-between text-[10px] font-medium text-slate-500 mb-1">
+                <span id="mapScaleMin">Menor</span>
+                <span>Escala de intensidad</span>
+                <span id="mapScaleMax">Mayor</span>
+              </div>
+              <div id="mapColorBar" class="h-2.5 w-full rounded-full" style="background: linear-gradient(90deg, #e0e7ff 0%, #818cf8 50%, #1e1b4b 100%);"></div>
+              <p class="text-[10px] text-slate-500 mt-1.5 leading-snug">
+                Ubigeo físico corregido (<code class="font-mono">DEPARTAMENTO_META</code> 1–25). Clic para aislar región.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- FILA 1B: RANKING TERRITORIAL DE BARRAS (CON SWITCH OCULTAR SEDE LIMA) -->
+    <section class="bg-white rounded-xl border border-slate-200/80 shadow-sm p-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Comparativo Territorial — Top 12 Regiones (Ubigeo Real)</h3>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Marco presupuestal neto y monto devengado según ubicación física real de la intervención (<code class="text-[11px] bg-slate-100 px-1 py-0.5 rounded">DEPARTAMENTO_META</code>)
+          </p>
+        </div>
+        <button id="btnToggleLima" type="button" aria-pressed="false" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold border border-indigo-200 bg-indigo-50/70 text-indigo-800 hover:bg-indigo-100 transition-colors shrink-0 self-start">
+          <span id="limaToggleIndicator" class="w-3.5 h-3.5 rounded border border-indigo-400 bg-white flex items-center justify-center">
+            <svg id="limaCheckIcon" class="w-2.5 h-2.5 text-white hidden" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          </span>
+          <span>Ocultar Sede Lima en barras</span>
+        </button>
+      </div>
+      <div class="relative h-[290px] w-full">
+        <canvas id="chartRegiones"></canvas>
+      </div>
+    </section>
+<!-- ... existing code ... -->
+  <!-- LÓGICA DE DATOS, LIMPIEZA AUTOMÁTICA Y VISUALIZACIÓN -->
+  <script>
+    /**
+     * DICCIONARIO OFICIAL UBIGEO INEI/MEF (1 al 25)
+     * Corrige el defecto de origen de DEPARTAMENTO_META_NOMBRE en el CSV crudo (521 de 647 filas).
+     */
+    const UBIGEO_MAP = {
+      1: "AMAZONAS", 2: "ANCASH", 3: "APURIMAC", 4: "AREQUIPA", 5: "AYACUCHO",
+      6: "CAJAMARCA", 7: "CALLAO", 8: "CUSCO", 9: "HUANCAVELICA", 10: "HUANUCO",
+      11: "ICA", 12: "JUNIN", 13: "LA LIBERTAD", 14: "LAMBAYEQUE", 15: "LIMA",
+      16: "LORETO", 17: "MADRE DE DIOS", 18: "MOQUEGUA", 19: "PASCO", 20: "PIURA",
+      21: "PUNO", 22: "SAN MARTIN", 23: "TACNA", 24: "TUMBES", 25: "UCAYALI"
+    };
+
+    /**
+     * GEOMETRÍA VECTORIAL DE LOS 25 DEPARTAMENTOS DEL PERÚ (viewBox 0 0 420 520)
+     * Coordenadas aproximadas fieles a la costa, sierra y selva peruanas para interacción y cloropletas.
+     */
+    const PERU_MAP_SHAPES = [
+      { ubigeo: 24, labelX: 48, labelY: 54, d: "M 32,42 L 62,42 L 58,66 L 36,64 Z" },
+      { ubigeo: 20, labelX: 54, labelY: 94, d: "M 36,64 L 58,66 L 96,74 L 88,116 L 34,112 Z" },
+      { ubigeo: 1,  labelX: 146, labelY: 86, d: "M 118,52 L 164,54 L 172,102 L 146,118 L 122,104 Z" },
+      { ubigeo: 16, labelX: 256, labelY: 95, d: "M 164,54 L 252,32 L 346,68 L 368,128 L 288,162 L 214,142 L 172,102 Z" },
+      { ubigeo: 14, labelX: 66, labelY: 132, d: "M 34,112 L 88,116 L 92,144 L 46,146 Z" },
+      { ubigeo: 6,  labelX: 118, labelY: 132, d: "M 88,116 L 122,104 L 146,118 L 142,158 L 92,144 Z" },
+      { ubigeo: 22, labelX: 176, labelY: 144, d: "M 146,118 L 172,102 L 214,142 L 194,180 L 154,168 Z" },
+      { ubigeo: 13, labelX: 92, labelY: 174, d: "M 46,146 L 92,144 L 142,158 L 154,168 L 134,198 L 76,188 Z" },
+      { ubigeo: 2,  labelX: 108, labelY: 214, d: "M 76,188 L 134,198 L 144,234 L 96,242 L 84,214 Z" },
+      { ubigeo: 10, labelX: 168, labelY: 206, d: "M 134,198 L 154,168 L 194,180 L 204,220 L 164,234 L 144,234 Z" },
+      { ubigeo: 25, labelX: 274, labelY: 196, d: "M 214,142 L 288,162 L 352,188 L 326,244 L 244,236 L 204,220 L 194,180 Z" },
+      { ubigeo: 19, labelX: 158, labelY: 248, d: "M 144,234 L 164,234 L 188,244 L 176,268 L 148,260 Z" },
+      { ubigeo: 15, labelX: 126, labelY: 266, d: "M 96,242 L 144,234 L 148,260 L 168,288 L 154,312 L 118,292 Z" },
+      { ubigeo: 7,  labelX: 98, labelY: 282, isPoint: true, cx: 112, cy: 278 },
+      { ubigeo: 12, labelX: 196, labelY: 272, d: "M 164,234 L 204,220 L 244,236 L 234,294 L 188,296 L 168,288 L 188,244 Z" },
+      { ubigeo: 9,  labelX: 174, labelY: 308, d: "M 154,312 L 168,288 L 188,296 L 198,324 L 164,330 Z" },
+      { ubigeo: 5,  labelX: 204, labelY: 338, d: "M 164,330 L 198,324 L 234,294 L 246,348 L 206,368 L 176,352 Z" },
+      { ubigeo: 11, labelX: 158, labelY: 354, d: "M 118,292 L 154,312 L 164,330 L 176,352 L 152,374 L 134,344 Z" },
+      { ubigeo: 3,  labelX: 236, labelY: 366, d: "M 206,368 L 246,348 L 258,376 L 228,386 Z" },
+      { ubigeo: 8,  labelX: 268, labelY: 326, d: "M 234,294 L 244,236 L 326,244 L 312,356 L 258,376 L 246,348 Z" },
+      { ubigeo: 17, labelX: 336, labelY: 306, d: "M 326,244 L 388,266 L 376,346 L 312,356 Z" },
+      { ubigeo: 4,  labelX: 194, labelY: 406, d: "M 152,374 L 176,352 L 206,368 L 228,386 L 254,418 L 218,442 L 176,412 Z" },
+      { ubigeo: 21, labelX: 294, labelY: 398, d: "M 258,376 L 312,356 L 336,386 L 316,434 L 254,418 L 228,386 Z" },
+      { ubigeo: 18, labelX: 254, labelY: 448, d: "M 218,442 L 254,418 L 278,446 L 256,464 Z" },
+      { ubigeo: 23, labelX: 286, labelY: 468, d: "M 256,464 L 278,446 L 304,468 L 284,492 Z" }
+    ];
+// ... existing code ...
+    const state = {
+      records: [],
+      filters: {
+        sector: "ALL",
+        region: "ALL",
+        tipo: "ALL",
+        categoria: "ALL",
+        dispositivo: "ALL",
+        excludeLima: false
+      },
+      entityView: "SECTOR",     // "SECTOR" | "PLIEGO"
+      mapMetric: "MARCO",       // "MARCO" | "AVANCE"
+      hideLima: false,          // Switch Ocultar Sede Lima en gráfico de barras regional
+      tableGroup: "PLIEGO",     // "PLIEGO" | "DISPOSITIVO"
+      tableSearch: "",
+      tableSort: {
+        col: "marco",
+        dir: "desc"
+      },
+      currentTableRows: []      // Cache para exportación CSV
+    };
+// ... existing code ...
+        const ubigeoCode = parseInt(item[2], 10);
+        return {
+          sector: String(item[0]).trim(),
+          pliego: String(item[1]).trim(),
+          ubigeo: ubigeoCode,
+          region: UBIGEO_MAP[ubigeoCode] || "SIN CLASIFICAR",
+          regionRawError: "LIMA",
+          fecha: String(item[3]).trim(),
+          timestamp: parseDateDMY(item[3]),
+          dispositivo: String(item[4]).trim(),
+          tipo: String(item[5]).trim(),
+          categoria: String(item[6]).trim(),
+          marco: Number(item[7]) || 0,
+          certificado: Number(item[8]) || 0,
+          comprometido: Number(item[9]) || 0,
+          devengado: Number(item[10]) || 0,
+          saldo: Number(item[11]) || 0
+        };
+      });
+    }
+
+    function parseFromRawCsvRows(rows) {
+      const cleaned = [];
+      for (let i = 0; i < rows.length; i++) {
+        const r = rows[i];
+        if (!r || r.MARCO_PRESUPUESTAL === undefined) continue;
+
+        const ubigeoCode = parseInt(r.DEPARTAMENTO_META, 10);
+        const regionReal = UBIGEO_MAP[ubigeoCode] || String(r.DEPARTAMENTO_META_NOMBRE || "SIN CLASIFICAR").trim();
+        const fechaStr = String(r.FECHA_PUBLICACION || "").trim();
+
+        cleaned.push({
+          sector: String(r.SECTOR_NOMBRE || "SIN SECTOR").trim(),
+          pliego: String(r.PLIEGO_NOMBRE || "SIN PLIEGO").trim(),
+          ubigeo: ubigeoCode,
+          region: regionReal,
+          regionRawError: String(r.DEPARTAMENTO_META_NOMBRE || "").trim(),
+          fecha: fechaStr,
+          timestamp: parseDateDMY(fechaStr),
+          dispositivo: String(r.DISPOSITIVO_LEGAL_NOMBRE || r.DISPOSITIVO_LEGAL || "SIN DISPOSITIVO").trim(),
+          tipo: String(r.TIPO_ACT_PROY_NOMBRE || "").trim().toUpperCase(),
+          categoria: String(r.CATEGORIA_GASTO_NOMBRE || "").trim().toUpperCase(),
+          marco: parseFloat(r.MARCO_PRESUPUESTAL) || 0,
+          certificado: parseFloat(r.MONTO_CERTIFICADO) || 0,
+          comprometido: parseFloat(r.MONTO_COMPROMETIDO_ANUAL) || 0,
+          devengado: parseFloat(r.MONTO_DEVENGADO) || 0,
+          saldo: parseFloat(r.SALDO_EJECUCION) || 0
+        });
+      }
+      return cleaned;
+    }
+
+    /**
+     * GENERA Y DESCARGA EL CSV CORREGIDO (fen_2026_limpio.csv) CON LOS 25 DEPARTAMENTOS
+     */
+    function downloadCleanedDatasetCsv() {
+      const headers = [
+        "DEPARTAMENTO_META",
+        "DEPARTAMENTO_META_NOMBRE_CORREGIDO",
+        "DEPARTAMENTO_META_ORIGINAL_ERROR",
+        "SECTOR_NOMBRE",
+        "PLIEGO_NOMBRE",
+        "FECHA_PUBLICACION",
+        "DISPOSITIVO_LEGAL_NOMBRE",
+        "TIPO_ACT_PROY_NOMBRE",
+        "CATEGORIA_GASTO_NOMBRE",
+        "MARCO_PRESUPUESTAL",
+        "MONTO_CERTIFICADO",
+        "MONTO_COMPROMETIDO_ANUAL",
+        "MONTO_DEVENGADO",
+        "SALDO_EJECUCION",
+        "PORCENTAJE_AVANCE"
+      ];
+
+      const esc = (v) => {
+        const s = String(v ?? "");
+        return s.includes(",") || s.includes('"') || s.includes("\n") ? `"${s.replace(/"/g, '""')}"` : s;
+      };
+
+      const lines = [headers.join(",")];
+      for (const r of state.records) {
+        const pct = r.marco > 0 ? ((r.devengado / r.marco) * 100).toFixed(2) : "0.00";
+        lines.push([
+          r.ubigeo,
+          esc(r.region),
+          esc(r.regionRawError),
+          esc(r.sector),
+          esc(r.pliego),
+          esc(r.fecha),
+          esc(r.dispositivo),
+          esc(r.tipo),
+          esc(r.categoria),
+          r.marco.toFixed(2),
+          r.certificado.toFixed(2),
+          r.comprometido.toFixed(2),
+          r.devengado.toFixed(2),
+          r.saldo.toFixed(2),
+          pct
+        ].join(","));
+      }
+
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "fen_2026_limpio.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Descargado fen_2026_limpio.csv con los 25 departamentos corregidos.");
+    }
+
+    /**
+     * POBLADO DE SELECTORES DE FILTRO
+     */
+    function populateFilterDropdowns() {
+      const sectorSelect = document.getElementById("filterSector");
+      const regionSelect = document.getElementById("filterRegion");
+      const dispSelect = document.getElementById("filterDispositivo");
+
+      const currentSector = state.filters.sector;
+      const currentRegion = state.filters.region;
+      const currentDisp = state.filters.dispositivo;
+
+      const sectors = Array.from(new Set(state.records.map(r => r.sector))).sort();
+      const regions = Array.from(new Set(state.records.map(r => r.region))).sort();
+      const dispositivos = Array.from(new Set(state.records.map(r => r.dispositivo))).sort();
+
+      sectorSelect.innerHTML = `<option value="ALL">Todos los sectores (${sectors.length})</option>` +
+        sectors.map(s => `<option value="${s}">${s}</option>`).join("");
+
+      regionSelect.innerHTML = `<option value="ALL">Todas las regiones (${regions.length})</option>` +
+        regions.map(reg => `<option value="${reg}">${reg}</option>`).join("");
+
+      dispSelect.innerHTML = `<option value="ALL">Todos los dispositivos (${dispositivos.length})</option>` +
+        dispositivos.map(d => `<option value="${d}">${d}</option>`).join("");
+
+      sectorSelect.value = sectors.includes(currentSector) ? currentSector : "ALL";
+      regionSelect.value = regions.includes(currentRegion) ? currentRegion : "ALL";
+      dispSelect.value = dispositivos.includes(currentDisp) ? currentDisp : "ALL";
+    }
+
+    /**
+     * FILTRADO PRINCIPAL DE REGISTROS
+     */
+    function getFilteredRecords() {
+      return state.records.filter(r => {
+        if (state.filters.excludeLima && r.ubigeo === 15) return false;
+        if (state.filters.sector !== "ALL" && r.sector !== state.filters.sector) return false;
+        if (state.filters.region !== "ALL" && r.region !== state.filters.region) return false;
+        if (state.filters.tipo !== "ALL" && r.tipo !== state.filters.tipo) return false;
+        if (state.filters.categoria !== "ALL" && r.categoria !== state.filters.categoria) return false;
+        if (state.filters.dispositivo !== "ALL" && r.dispositivo !== state.filters.dispositivo) return false;
+        return true;
+      });
+    }
+// ... existing code ...
+      // Resumen superior de segmentación activa
+      const activeFilters = [];
+      if (state.filters.excludeLima) activeFilters.push("Sin LIMA (15)");
+      if (state.filters.sector !== "ALL") activeFilters.push(state.filters.sector);
+      if (state.filters.region !== "ALL") activeFilters.push(`Región: ${state.filters.region}`);
+      if (state.filters.tipo !== "ALL") activeFilters.push(state.filters.tipo);
+      if (state.filters.categoria !== "ALL") activeFilters.push(state.filters.categoria);
+      if (state.filters.dispositivo !== "ALL") activeFilters.push(state.filters.dispositivo);
+
+      const summaryEl = document.getElementById("activeFilterSummary");
+      if (activeFilters.length === 0) {
+        summaryEl.textContent = `Mostrando universo completo: ${sectorSet.size} sectores · ${regionSet.size} regiones`;
+      } else {
+        summaryEl.textContent = `Filtro activo (${activeFilters.join(" · ")}) — ${sectorSet.size} sector(es) · ${regionSet.size} región(es)`;
+      }
+// ... existing code ...
+    /**
+     * MAPA INTERACTIVO DEL PERÚ (25 DEPARTAMENTOS + CLOROPLETA + TOOLTIPS + CLIC PARA FILTRAR)
+     */
+    function getChoroplethColor(ratio, metric) {
+      const clamped = Math.max(0, Math.min(1, ratio));
+      if (metric === "AVANCE") {
+        // Escala ámbar -> esmeralda para ejecución devengada
+        if (clamped < 0.25) return "#fef3c7";
+        if (clamped < 0.5) return "#fde68a";
+        if (clamped < 0.75) return "#6ee7b7";
+        return "#059669";
+      }
+      // Escala índigo para Marco Presupuestal (S/)
+      if (clamped <= 0.01) return "#f1f5f9";
+      if (clamped < 0.12) return "#e0e7ff";
+      if (clamped < 0.28) return "#a5b4fc";
+      if (clamped < 0.55) return "#6366f1";
+      if (clamped < 0.82) return "#3730a3";
+      return "#1e1b4b";
+    }
+
+    function renderPeruMap(filtered) {
+      const statsByUbigeo = new Map();
+      for (let u = 1; u <= 25; u++) {
+        statsByUbigeo.set(u, {
+          ubigeo: u,
+          region: UBIGEO_MAP[u],
+          marco: 0,
+          devengado: 0,
+          count: 0
+        });
+      }
+
+      for (const r of filtered) {
+        if (statsByUbigeo.has(r.ubigeo)) {
+          const st = statsByUbigeo.get(r.ubigeo);
+          st.marco += r.marco;
+          st.devengado += r.devengado;
+          st.count += 1;
+        }
+      }
+
+      const allStats = Array.from(statsByUbigeo.values()).map(st => ({
+        ...st,
+        avance: st.marco > 0 ? (st.devengado / st.marco) * 100 : 0
+      }));
+
+      const maxMarco = Math.max(1, ...allStats.map(s => Math.max(0, s.marco)));
+      const maxAvance = Math.max(1, ...allStats.map(s => s.avance));
+
+      const deptLayer = document.getElementById("peruDepartmentsLayer");
+      const callaoLayer = document.getElementById("callaoMarkerLayer");
+      const tooltip = document.getElementById("mapTooltip");
+
+      deptLayer.innerHTML = "";
+      callaoLayer.innerHTML = "";
+
+      const selectedRegion = state.filters.region;
+
+      const positionMapTooltip = (evt) => {
+        const pad = 14;
+        const tw = tooltip.offsetWidth || 220;
+        const th = tooltip.offsetHeight || 130;
+        let x = evt.clientX + pad;
+        let y = evt.clientY + pad;
+        if (x + tw > window.innerWidth - 12) x = evt.clientX - tw - pad;
+        if (y + th > window.innerHeight - 12) y = evt.clientY - th - pad;
+        tooltip.style.left = `${Math.max(8, x)}px`;
+        tooltip.style.top = `${Math.max(8, y)}px`;
+      };
+
+      const attachMapInteractions = (el, st) => {
+        el.addEventListener("mouseenter", (evt) => {
+          document.getElementById("mapTooltipTitle").textContent = st.region;
+          document.getElementById("mapTooltipUbigeo").textContent = `UBIGEO ${String(st.ubigeo).padStart(2, "0")}`;
+          document.getElementById("mapTooltipMarco").textContent = formatMillions(st.marco);
+          document.getElementById("mapTooltipDev").textContent = formatMillions(st.devengado);
+          document.getElementById("mapTooltipPct").textContent = st.avance.toFixed(1) + "%";
+          document.getElementById("mapTooltipCount").textContent = `${st.count} partida(s)`;
+          tooltip.classList.remove("hidden");
+          positionMapTooltip(evt);
+        });
+
+        el.addEventListener("mousemove", positionMapTooltip);
+
+        el.addEventListener("mouseleave", () => {
+          tooltip.classList.add("hidden");
+        });
+
+        el.addEventListener("click", () => {
+          const nextRegion = state.filters.region === st.region ? "ALL" : st.region;
+          state.filters.region = nextRegion;
+          document.getElementById("filterRegion").value = nextRegion;
+          updateDashboard();
+          showToast(
+            nextRegion === "ALL"
+              ? "Filtro regional limpiado (mostrando todas las regiones)."
+              : `Filtrado por departamento: ${nextRegion}.`
+          );
+        });
+      };
+
+      for (const shape of PERU_MAP_SHAPES) {
+        const st = statsByUbigeo.get(shape.ubigeo);
+        const ratio = state.mapMetric === "AVANCE"
+          ? (st.avance / maxAvance)
+          : (Math.max(0, st.marco) / maxMarco);
+
+        const fill = getChoroplethColor(ratio, state.mapMetric);
+        const isSelected = selectedRegion !== "ALL" && selectedRegion === st.region;
+        const isDimmed = selectedRegion !== "ALL" && selectedRegion !== st.region;
+
+        if (shape.isPoint) {
+          // Marcador circular destacado para el Callao (Ubigeo 07)
+          const ring = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+          ring.setAttribute("cx", shape.cx);
+          ring.setAttribute("cy", shape.cy);
+          ring.setAttribute("r", isSelected ? "11" : "8");
+          ring.setAttribute("fill", "none");
+          ring.setAttribute("stroke", isSelected ? "#f59e0b" : "#0ea5e9");
+          ring.setAttribute("stroke-width", "1.5");
+          ring.setAttribute("stroke-dasharray", "2,2");
+
+          const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+          dot.setAttribute("cx", shape.cx);
+          dot.setAttribute("cy", shape.cy);
+          dot.setAttribute("r", isSelected ? "7" : "5.5");
+          dot.setAttribute("fill", fill);
+          dot.setAttribute("stroke", isSelected ? "#f59e0b" : "#0f172a");
+          dot.setAttribute("stroke-width", isSelected ? "2.5" : "1.5");
+          dot.setAttribute("class", "cursor-pointer transition-all duration-200 hover:opacity-85");
+          dot.setAttribute("opacity", isDimmed ? "0.45" : "1");
+
+          attachMapInteractions(dot, st);
+          callaoLayer.appendChild(ring);
+          callaoLayer.appendChild(dot);
+        } else {
+          const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          path.setAttribute("d", shape.d);
+          path.setAttribute("fill", fill);
+          path.setAttribute("stroke", isSelected ? "#f59e0b" : "#ffffff");
+          path.setAttribute("stroke-width", isSelected ? "2.8" : "1.3");
+          path.setAttribute("stroke-linejoin", "round");
+          path.setAttribute("class", "cursor-pointer transition-all duration-200 hover:brightness-95");
+          path.setAttribute("opacity", isDimmed ? "0.45" : "1");
+
+          const txt = document.createElementNS("http://www.w3.org/2000/svg", "text");
+          txt.setAttribute("x", shape.labelX);
+          txt.setAttribute("y", shape.labelY);
+          txt.setAttribute("text-anchor", "middle");
+          txt.setAttribute("font-size", "7.5");
+          txt.setAttribute("font-weight", isSelected ? "800" : "700");
+          txt.setAttribute("fill", ratio > 0.45 && state.mapMetric === "MARCO" ? "#ffffff" : "#0f172a");
+          txt.setAttribute("pointer-events", "none");
+          txt.textContent = st.region.slice(0, 7);
+
+          attachMapInteractions(path, st);
+          deptLayer.appendChild(path);
+          deptLayer.appendChild(txt);
+        }
+      }
+
+      // Actualizar leyenda y ranking lateral de regiones
+      const legendLabel = document.getElementById("mapLegendLabel");
+      const scaleMin = document.getElementById("mapScaleMin");
+      const scaleMax = document.getElementById("mapScaleMax");
+      const colorBar = document.getElementById("mapColorBar");
+
+      if (state.mapMetric === "AVANCE") {
+        legendLabel.textContent = "% Avance Devengado";
+        scaleMin.textContent = "0%";
+        scaleMax.textContent = `${maxAvance.toFixed(0)}%`;
+        colorBar.style.background = "linear-gradient(90deg, #fef3c7 0%, #6ee7b7 60%, #059669 100%)";
+      } else {
+        legendLabel.textContent = "Marco Neto (S/)";
+        scaleMin.textContent = "S/ 0";
+        scaleMax.textContent = formatMillions(maxMarco);
+        colorBar.style.background = "linear-gradient(90deg, #e0e7ff 0%, #6366f1 55%, #1e1b4b 100%)";
+      }
+
+      const topList = [...allStats]
+        .sort((a, b) => state.mapMetric === "AVANCE" ? b.avance - a.avance : b.marco - a.marco)
+        .slice(0, 10);
+
+      const listContainer = document.getElementById("mapTopRegionsList");
+      listContainer.innerHTML = topList.map((st, idx) => {
+        const active = selectedRegion === st.region;
+        const metricText = state.mapMetric === "AVANCE"
+          ? `${st.avance.toFixed(1)}%`
+          : formatMillions(st.marco);
+
+        return `
+          <button type="button" data-region="${st.region}" class="map-region-row w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-left text-xs transition-colors ${
+            active
+              ? "bg-amber-100 border border-amber-400 text-slate-900 font-bold"
+              : "hover:bg-white border border-transparent text-slate-700"
+          }">
+            <div class="flex items-center gap-2 truncate">
+              <span class="w-4 text-[10px] font-mono text-slate-400">${idx + 1}.</span>
+              <span class="truncate font-medium">${st.region}</span>
+            </div>
+            <span class="font-mono font-semibold text-indigo-900 shrink-0">${metricText}</span>
+          </button>`;
+      }).join("");
+
+      listContainer.querySelectorAll(".map-region-row").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const reg = btn.dataset.region;
+          const next = state.filters.region === reg ? "ALL" : reg;
+          state.filters.region = next;
+          document.getElementById("filterRegion").value = next;
+          updateDashboard();
+        });
+      });
+    }
+// ... existing code ...
+    function updateDashboard() {
+      const filtered = getFilteredRecords();
+      const totals = renderKPIs(filtered);
+      renderPeruMap(filtered);
+      renderChartEntidades(filtered);
+      renderChartRegiones(filtered);
+      renderChartCronologia(filtered);
+      renderChartEmbudo(totals);
+      renderTable(filtered);
+    }
+// ... existing code ...
+    function setupEventListeners() {
+      // Filtros desplegables
+      document.getElementById("filterSector").addEventListener("change", (e) => {
+        state.filters.sector = e.target.value;
+        updateDashboard();
+      });
+      document.getElementById("filterRegion").addEventListener("change", (e) => {
+        state.filters.region = e.target.value;
+        updateDashboard();
+      });
+      document.getElementById("filterTipo").addEventListener("change", (e) => {
+        state.filters.tipo = e.target.value;
+        updateDashboard();
+      });
+      document.getElementById("filterCategoria").addEventListener("change", (e) => {
+        state.filters.categoria = e.target.value;
+        updateDashboard();
+      });
+      document.getElementById("filterDispositivo").addEventListener("change", (e) => {
+        state.filters.dispositivo = e.target.value;
+        updateDashboard();
+      });
+
+      // Exclusión global de Sede Lima (Ubigeo 15)
+      document.getElementById("btnExcludeLimaGlobal").addEventListener("click", () => {
+        state.filters.excludeLima = !state.filters.excludeLima;
+        syncExcludeLimaGlobalUI();
+        updateDashboard();
+      });
+
+      // Toggle métrica del Mapa (Marco S/ vs % Avance)
+      const btnMapMarco = document.getElementById("btnMapMetricMarco");
+      const btnMapAvance = document.getElementById("btnMapMetricAvance");
+      btnMapMarco.addEventListener("click", () => {
+        state.mapMetric = "MARCO";
+        btnMapMarco.className = "px-2.5 py-1.5 rounded-md text-xs font-semibold bg-white text-slate-900 shadow-sm transition-all";
+        btnMapAvance.className = "px-2.5 py-1.5 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all";
+        renderPeruMap(getFilteredRecords());
+      });
+      btnMapAvance.addEventListener("click", () => {
+        state.mapMetric = "AVANCE";
+        btnMapAvance.className = "px-2.5 py-1.5 rounded-md text-xs font-semibold bg-white text-slate-900 shadow-sm transition-all";
+        btnMapMarco.className = "px-2.5 py-1.5 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all";
+        renderPeruMap(getFilteredRecords());
+      });
+
+      // Descargar CSV corregido (fen_2026_limpio.csv)
+      document.getElementById("downloadCleanCsvBtn").addEventListener("click", downloadCleanedDatasetCsv);
+
+      // Botón Restablecer filtros
+      document.getElementById("resetFiltersBtn").addEventListener("click", () => {
+        state.filters = {
+          sector: "ALL",
+          region: "ALL",
+          tipo: "ALL",
+          categoria: "ALL",
+          dispositivo: "ALL",
+          excludeLima: false
+        };
+        state.hideLima = false;
+        state.tableSearch = "";
+        document.getElementById("filterSector").value = "ALL";
+        document.getElementById("filterRegion").value = "ALL";
+        document.getElementById("filterTipo").value = "ALL";
+        document.getElementById("filterCategoria").value = "ALL";
+        document.getElementById("filterDispositivo").value = "ALL";
+        document.getElementById("tableSearchInput").value = "";
+        syncExcludeLimaGlobalUI();
+        syncLimaToggleUI();
+        updateDashboard();
+        showToast("Filtros restablecidos al universo nacional.");
+      });
+// ... existing code ...
+      // Exportar vista a CSV
+      document.getElementById("exportCsvBtn").addEventListener("click", exportCurrentViewToCsv);
+
+      // Carga manual de nuevo corte CSV del MEF o fen_2026_limpio.csv
+      document.getElementById("csvFileInput").addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+
+        Papa.parse(file, {
+          header: true,
+          skipEmptyLines: true,
+          complete: (results) => {
+            const fields = (results.meta && results.meta.fields) || [];
+            if (!fields.includes("MARCO_PRESUPUESTAL") || !fields.includes("DEPARTAMENTO_META")) {
+              showToast("El CSV seleccionado no tiene la estructura oficial de emergencias del MEF.", "error");
+              return;
+            }
+            const parsed = parseFromRawCsvRows(results.data);
+            if (parsed.length === 0) {
+              showToast("No se encontraron filas válidas en el archivo CSV.", "error");
+              return;
+            }
+            state.records = parsed;
+            populateFilterDropdowns();
+            updateDashboard();
+            updateBadge("custom", parsed.length);
+            showToast(`CSV cargado y departamentos corregidos (${parsed.length} filas procesadas).`);
+          },
+          error: () => {
+            showToast("Error al leer el archivo CSV local.", "error");
+          }
+        });
+      });
+    }
+
+    function syncExcludeLimaGlobalUI() {
+      const btn = document.getElementById("btnExcludeLimaGlobal");
+      const dot = document.getElementById("excludeLimaDot");
+      const label = document.getElementById("excludeLimaLabel");
+      btn.setAttribute("aria-pressed", String(state.filters.excludeLima));
+      if (state.filters.excludeLima) {
+        btn.className = "inline-flex items-center gap-2 px-3 py-1 rounded-md text-xs font-bold border border-amber-500 bg-amber-100 text-amber-900 transition-colors";
+        dot.className = "w-2 h-2 rounded-full bg-amber-600";
+        label.textContent = "Excluida";
+      } else {
+        btn.className = "inline-flex items-center gap-2 px-3 py-1 rounded-md text-xs font-bold border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition-colors";
+        dot.className = "w-2 h-2 rounded-full bg-slate-400";
+        label.textContent = "Incluida";
+      }
+    }
+// ... existing code ...
+      // Intento de conexión automática al CSV limpio o al CSV crudo del MEF en GitHub Pages
+      const tryFetchCsv = (url, fallbackUrl) => {
+        try {
+          if (typeof Papa !== "undefined" && typeof Papa.parse === "function") {
+            Papa.parse(url, {
+              download: true,
+              header: true,
+              skipEmptyLines: true,
+              complete: (results) => {
+                const fields = (results.meta && results.meta.fields) || [];
+                if (fields.includes("MARCO_PRESUPUESTAL") && fields.includes("DEPARTAMENTO_META")) {
+                  const liveRows = parseFromRawCsvRows(results.data);
+                  if (liveRows.length > 0) {
+                    state.records = liveRows;
+                    populateFilterDropdowns();
+                    updateDashboard();
+                    updateBadge("live", liveRows.length);
+                    return;
+                  }
+                }
+                if (fallbackUrl) {
+                  tryFetchCsv(fallbackUrl, null);
+                }
+              },
+              error: () => {
+                if (fallbackUrl) {
+                  tryFetchCsv(fallbackUrl, null);
+                }
+              }
+            });
+          }
+        } catch (err) {
+          console.warn("Auto-fetch CSV skipped:", err);
+        }
+      };
+
+      tryFetchCsv("./fen_2026_limpio.csv", "./2026-Gasto-Emergencias-FEN.csv");
+    });
+  </script>
+</body>
+</html>
