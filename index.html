@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Monitor FEN 2026 — Ejecución Presupuestal</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+  <style>
+    :root { --bg:#f1f5f9; --card:#fff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --primary:#0f766e; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); line-height:1.45; }
+    header { background:linear-gradient(135deg,#0f172a 0%,#115e59 100%); color:#fff; padding:18px 24px; border-bottom:3px solid #14b8a6; }
+    .hwrap { max-width:1400px; margin:0 auto; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    header h1 { font-size:1.25rem; font-weight:700; }
+    header p { font-size:0.82rem; color:#cbd5e1; margin-top:2px; }
+    .pill { display:inline-flex; align-items:center; gap:7px; background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.22); padding:6px 12px; border-radius:999px; font-size:0.78rem; }
+    .dot { width:8px; height:8px; border-radius:50%; background:#34d399; }
+    .main { max-width:1400px; margin:0 auto; padding:18px 24px 40px; }
+    .note { background:#fffbeb; border:1px solid #fde68a; border-left:4px solid #d97706; color:#78350f; border-radius:10px; padding:10px 14px; font-size:0.82rem; margin-bottom:16px; }
+    .filters { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; align-items:end; margin-bottom:16px; }
+    .field label { display:block; font-size:0.72rem; font-weight:700; text-transform:uppercase; color:var(--muted); margin-bottom:4px; }
+    .field select, .field input { width:100%; padding:7px 10px; border:1px solid #cbd5e1; border-radius:8px; font-size:0.84rem; background:#fff; }
+    .btn-r { background:#f1f5f9; color:#334155; border:1px solid #cbd5e1; padding:8px 12px; border-radius:8px; font-size:0.8rem; font-weight:600; cursor:pointer; }
+    .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; margin-bottom:16px; }
+    .kpi { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 18px; }
+    .k-lbl { font-size:0.72rem; font-weight:700; color:var(--muted); text-transform:uppercase; }
+    .k-val { font-size:1.4rem; font-weight:800; margin:4px 0; }
+    .k-sub { font-size:0.78rem; color:var(--muted); }
+    .k-sub strong { color:var(--primary); }
+    .g2 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; margin-bottom:18px; }
+    @media (max-width:960px) { .g2 { grid-template-columns:1fr; } }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px 20px; margin-bottom:18px; }
+    .g2 .card { margin-bottom:0; }
+    .chead h2 { font-size:1rem; font-weight:700; }
+    .chead p { font-size:0.78rem; color:var(--muted); margin-bottom:10px; }
+    .cbox { position:relative; height:420px; width:100%; }
+    .cbox-w { position:relative; height:320px; width:100%; }
+    .map-grid { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:12px; height:420px; }
+    @media (max-width:640px) { .map-grid { grid-template-columns:1fr; height:auto; } }
+    .map-svg-wrap { background:#f8fafc; border:1px solid var(--line); border-radius:10px; padding:8px; display:flex; align-items:center; justify-content:center; height:100%; min-height:280px; }
+    .map-side { background:#f8fafc; border:1px solid var(--line); border-radius:10px; padding:12px; display:flex; flex-direction:column; justify-content:space-between; }
+    .map-list { overflow-y:auto; max-height:320px; }
+    .map-item { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:5px 8px; border-radius:6px; font-size:0.75rem; cursor:pointer; }
+    .map-item:hover { background:#fff; }
+    .map-item.active { background:#fef3c7; font-weight:700; }
+    .tt { position:fixed; z-index:120; pointer-events:none; background:rgba(15,23,42,0.95); color:#fff; padding:8px 11px; border-radius:8px; font-size:0.75rem; display:none; }
+    .tbar { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px; }
+    .twrap { overflow-x:auto; border:1px solid var(--line); border-radius:10px; }
+    table { width:100%; border-collapse:collapse; font-size:0.8rem; }
+    th { background:#f8fafc; color:#334155; font-weight:700; text-align:left; padding:10px 12px; border-bottom:1px solid var(--line); cursor:pointer; white-space:nowrap; }
+    th.num, td.num { text-align:right; }
+    td { padding:9px 12px; border-bottom:1px solid #f1f5f9; }
+    tfoot td { background:#f1f5f9; font-weight:700; border-top:2px solid #cbd5e1; }
+    .badge { display:inline-block; padding:2px 7px; border-radius:999px; font-weight:700; font-size:0.73rem; }
+    .b-hi { background:#dcfce7; color:#166534; }
+    .b-md { background:#fef3c7; color:#92400e; }
+    .b-lo { background:#fee2e2; color:#991b1b; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="hwrap">
+      <div>
+        <h1>Monitor de Ejecución Presupuestal — Emergencias FEN 2026</h1>
+        <p>Gobierno Nacional · Base Ejecución del Gasto de Emergencias - FEN 2026 - MEF</p>
+      </div>
+      <span class="pill"><span class="dot"></span><span id="statusTxt">Cargando fen_2026_limpio.csv...</span></span>
+    </div>
+  </header>
+
+  <div class="main">
+    <div class="note"><strong>Nota:</strong> La información mostrada corresponde al corte actualizado al <strong>27 de noviembre de 2026</strong>.</div>
+
+    <section class="filters">
+      <div class="field"><label for="fSector">Sector</label><select id="fSector"><option value="ALL">Todos los sectores</option></select></div>
+      <div class="field"><label for="fRegion">Departamento</label><select id="fRegion"><option value="ALL">Todos los departamentos</option></select></div>
+      <div class="field"><label for="fProg">Programa Presupuestal</label><select id="fProg"><option value="ALL">Todos los programas</option></select></div>
+      <div class="field"><label for="fTipo">Tipo Intervención</label><select id="fTipo"><option value="ALL">Todos</option><option value="ACTIVIDAD">Actividad</option><option value="PROYECTO">Proyecto</option></select></div>
+      <div class="field"><label for="fCat">Categoría de Gasto</label><select id="fCat"><option value="ALL">Todas</option><option value="GASTO CORRIENTE">Gasto Corriente</option><option value="GASTO DE CAPITAL">Gasto de Capital</option></select></div>
+      <div><button class="btn-r" type="button" onclick="resetFilters()">Restablecer</button></div>
+    </section>
+
+    <section class="kpis">
+      <div class="kpi"><div class="k-lbl">Marco Presupuestal (PIM)</div><div class="k-val" id="kMarco">S/ 0</div><div class="k-sub"><span id="kRows">0</span> registros</div></div>
+      <div class="kpi"><div class="k-lbl">Monto Certificado</div><div class="k-val" id="kCert">S/ 0</div><div class="k-sub"><strong id="kPctCert">0.0%</strong> del marco</div></div>
+      <div class="kpi"><div class="k-lbl">Monto Devengado</div><div class="k-val" id="kDev">S/ 0</div><div class="k-sub"><strong id="kPctDev">0.0%</strong> ejecutado</div></div>
+      <div class="kpi"><div class="k-lbl">Saldo por Ejecutar</div><div class="k-val" id="kSaldo">S/ 0</div><div class="k-sub"><strong id="kPctSaldo">0.0%</strong> pendiente</div></div>
+    </section>
+
+    <section class="g2">
+      <div class="card">
+        <div class="chead"><h2>Ejecución por Sector</h2><p>Marco vs. Devengado (S/ millones)</p></div>
+        <div class="cbox"><canvas id="chSector"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="chead"><h2>% de Ejecución por Departamento</h2><p id="mapSub">Cartografía GeoJSON · Clic para filtrar</p></div>
+        <div class="map-grid">
+          <div class="map-svg-wrap"><svg id="mapSvg" viewBox="0 0 420 520" style="width:100%;height:100%;max-height:400px;"><g id="mapPolys"></g></svg></div>
+          <div class="map-side">
+            <div><div style="font-size:0.7rem;font-weight:700;color:var(--muted);margin-bottom:6px;">% AVANCE POR DEPARTAMENTO</div><div id="mapList" class="map-list"></div></div>
+            <div style="border-top:1px solid var(--line);padding-top:8px;">
+              <div style="display:flex;justify-content:space-between;font-size:0.68rem;color:var(--muted);margin-bottom:4px;"><span>0%</span><span>% Ejecución</span><span>≥ 60%</span></div>
+              <div style="height:8px;border-radius:999px;background:linear-gradient(90deg,#e2e8f0 0%,#f59e0b 30%,#10b981 65%,#064e3b 100%);"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="chead"><h2>Cronología por Dispositivo Legal</h2><p>Evolución cronológica por fecha de publicación y dispositivo legal · Marco vs. Devengado (S/ millones)</p></div>
+      <div class="cbox-w"><canvas id="chCrono"></canvas></div>
+    </section>
+
+    <section class="card">
+      <div class="chead"><h2>Consolidado: Pliego x Actividad</h2><p>Agrupación por PLIEGO_NOMBRE y ACTIVIDAD_ACCION_OBRA_NOMBRE</p></div>
+      <div class="tbar">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <input id="tSearch" type="text" placeholder="Buscar pliego o actividad..." style="min-width:250px;" />
+          <select id="tPliego"><option value="ALL">Todos los pliegos</option></select>
+        </div>
+        <span id="tCount" style="font-size:0.78rem;color:var(--muted);"></span>
+      </div>
+      <div class="twrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-col="pliego">Pliego (PLIEGO_NOMBRE)</th>
+              <th data-col="actividad">Actividad / Acción / Obra (ACTIVIDAD_ACCION_OBRA_NOMBRE)</th>
+              <th class="num" data-col="marco">Marco (S/)</th>
+              <th class="num" data-col="cert">Certificado (S/)</th>
+              <th class="num" data-col="dev">Devengado (S/)</th>
+              <th class="num" data-col="saldo">Saldo (S/)</th>
+              <th class="num" data-col="pct">% Avance</th>
+            </tr>
+          </thead>
+          <tbody id="tBody"></tbody>
+          <tfoot id="tFoot"></tfoot>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div class="tt" id="mapTt"><div id="ttName" style="font-weight:700;color:#5eead4;margin-bottom:3px;"></div><div>% Ejecución: <strong id="ttPct"></strong></div><div>Devengado: <span id="ttDev"></span></div><div>Marco: <span id="ttMarco"></span></div></div>
+
+  <script>
+    const DEP_MAP = {1:"AMAZONAS",2:"ANCASH",3:"APURIMAC",4:"AREQUIPA",5:"AYACUCHO",6:"CAJAMARCA",7:"CALLAO",8:"CUSCO",9:"HUANCAVELICA",10:"HUANUCO",11:"ICA",12:"JUNIN",13:"LA LIBERTAD",14:"LAMBAYEQUE",15:"LIMA",16:"LORETO",17:"MADRE DE DIOS",18:"MOQUEGUA",19:"PASCO",20:"PIURA",21:"PUNO",22:"SAN MARTIN",23:"TACNA",24:"TUMBES",25:"UCAYALI"};
+    const NAME_UB = Object.fromEntries(Object.entries(DEP_MAP).map(([k,v])=>[v,+k]));
+    let records = [], geoData = null, sortCol = "marco", sortAsc = false, chSec = null, chCr = null;
+    const soles = n => "S/ " + Number(n||0).toLocaleString("es-PE",{maximumFractionDigits:0});
+    const pctStr = (dv,m) => m>0 ? ((dv/m)*100).toFixed(1)+"%" : "0.0%";
+    const numVal = v => { const n = parseFloat(String(v??"").replace(/\s+/g,"").replace(/,/g,"")); return Number.isFinite(n)?n:0; };
+    const dateTs = s => { const m = String(s||"").trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); return m ? new Date(+m[3],+m[2]-1,+m[1]).getTime() : 0; };
+    const normKey = k => String(k||"").replace(/^﻿/,"").trim().toUpperCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+
+    function parseCsv(rows) {
+      return rows.filter(raw => raw && typeof raw === "object").map(raw => {
+        const r = {};
+        for (const [k,v] of Object.entries(raw)) r[normKey(k)] = v;
+        if (r["MARCO_PRESUPUESTAL"] === undefined && r["PROGRAMA_PPTO"] === undefined) return null;
+        const ub = parseInt(r["DEPARTAMENTO_META"],10) || 0;
+        const fStr = String(r["FECHA_PUBLICACION"]||"").trim();
+        return {
+          sector: String(r["SECTOR_NOMBRE"]||"SIN SECTOR").trim(),
+          pliego: String(r["PLIEGO_NOMBRE"]||"SIN PLIEGO").trim(),
+          ubigeo: ub,
+          region: DEP_MAP[ub] || String(r["DEPARTAMENTO_META_NOMBRE"]||"SIN CLASIFICAR").trim(),
+          fecha: fStr,
+          ts: dateTs(fStr),
+          disp: String(r["DISPOSITIVO_LEGAL_NOMBRE"]||"SIN DISPOSITIVO").trim(),
+          progCode: parseInt(r["PROGRAMA_PPTO"],10) || 0,
+          progName: String(r["PROGRAMA_PPTO_NOMBRE"]||"SIN PROGRAMA").trim(),
+          tipo: String(r["TIPO_ACT_PROY_NOMBRE"]||"").trim().toUpperCase(),
+          cat: String(r["CATEGORIA_GASTO_NOMBRE"]||"").trim().toUpperCase(),
+          marco: numVal(r["MARCO_PRESUPUESTAL"]),
+          cert: numVal(r["MONTO_CERTIFICADO"]),
+          dev: numVal(r["MONTO_DEVENGADO"]),
+          saldo: numVal(r["SALDO_EJECUCION"]),
+          actividad: String(r["ACTIVIDAD_ACCION_OBRA_NOMBRE"]||"SIN ACTIVIDAD").trim()
+        };
+      }).filter(Boolean);
+    }
+
+    function fillSelects() {
+      const fill = (id, items, def) => {
+        const el = document.getElementById(id), prev = el.value;
+        el.innerHTML = `<option value="ALL">${def}</option>` + items.map(([v,t])=>`<option value="${v}">${t}</option>`).join("");
+        el.value = Array.from(el.options).some(o=>o.value===prev) ? prev : "ALL";
+      };
+      fill("fSector", [...new Set(records.map(r=>r.sector))].sort().map(s=>[s,s]), "Todos los sectores");
+      fill("fRegion", [...new Set(records.map(r=>r.region))].sort().map(x=>[x,x]), "Todos los departamentos");
+      fill("fProg", [...new Map(records.map(r=>[r.progCode,`${r.progCode} - ${r.progName}`])).entries()].sort((a,b)=>a[0]-b[0]).map(([k,v])=>[String(k),v]), "Todos los programas");
+      fill("tPliego", [...new Set(records.map(r=>r.pliego))].sort().map(p=>[p,p]), "Todos los pliegos");
+    }
+
+    function filtered() {
+      const sec=fSector.value, reg=fRegion.value, prg=fProg.value, tip=fTipo.value, cat=fCat.value;
+      return records.filter(r => (sec==="ALL"||r.sector===sec) && (reg==="ALL"||r.region===reg) && (prg==="ALL"||String(r.progCode)===prg) && (tip==="ALL"||r.tipo===tip) && (cat==="ALL"||r.cat===cat));
+    }
+
+    function resetFilters() {
+      ["fSector","fRegion","fProg","fTipo","fCat","tPliego"].forEach(id => document.getElementById(id).value="ALL");
+      tSearch.value="";
+      render();
+    }
+
+    function execColor(p) { return p<=0?"#e2e8f0":p<15?"#fde68a":p<35?"#6ee7b7":p<55?"#059669":"#064e3b"; }
+
+    function featUb(props) {
+      if (!props) return 0;
+      for (const k of ["FIRST_IDDP","IDDP","CCDD","UBIGEO","COD_DEP","CODIGO","id"]) {
+        if (props[k]!==undefined && props[k]!==null) { const n = parseInt(String(props[k]).trim().slice(0,2),10); if (n>=1&&n<=25) return n; }
+      }
+      for (const k of ["NOMBDEP","DEPARTAMENTO","NOMBRE","NAME_1","name"]) {
+        if (props[k]) { const ub = NAME_UB[String(props[k]).trim().toUpperCase().normalize("NFD").replace(/[̀-ͯ]/g,"")]; if (ub) return ub; }
+      }
+      return 0;
+    }
+
+    function renderMap(rows) {
+      const mapStats = new Map();
+      for (let u=1; u<=25; u++) mapStats.set(u, {ubigeo:u, region:DEP_MAP[u], marco:0, dev:0, pct:0});
+      rows.forEach(r => { if (mapStats.has(r.ubigeo)) { const s=mapStats.get(r.ubigeo); s.marco+=r.marco; s.dev+=r.dev; } });
+      mapStats.forEach(s => { s.pct = s.marco>0 ? Math.max(0,(s.dev/s.marco)*100) : 0; });
+
+      const g = d3.select("#mapPolys"); g.selectAll("*").remove();
+      const selReg = fRegion.value;
+      const moveTt = e => { mapTt.style.left = Math.max(8,Math.min(innerWidth-200,e.clientX+12))+"px"; mapTt.style.top = Math.max(8,Math.min(innerHeight-90,e.clientY+12))+"px"; };
+
+      if (geoData && Array.isArray(geoData.features)) {
+        const proj = d3.geoMercator().fitSize([396,496], geoData);
+        const path = d3.geoPath().projection(proj);
+        g.attr("transform","translate(12,12)").selectAll("path").data(geoData.features).enter().append("path")
+          .attr("d", f => path(f)||"")
+          .attr("fill", f => execColor((mapStats.get(featUb(f.properties))||{pct:0}).pct))
+          .attr("stroke", f => { const s=mapStats.get(featUb(f.properties)); return selReg!=="ALL"&&s&&s.region===selReg ? "#b45309" : "#334155"; })
+          .attr("stroke-width", f => { const s=mapStats.get(featUb(f.properties)); return selReg!=="ALL"&&s&&s.region===selReg ? 2.5 : 1.1; })
+          .style("cursor","pointer")
+          .on("mouseenter", (e,f) => { const s=mapStats.get(featUb(f.properties))||{region:"DEP",pct:0,dev:0,marco:0}; ttName.textContent=s.region; ttPct.textContent=s.pct.toFixed(1)+"%"; ttDev.textContent=soles(s.dev); ttMarco.textContent=soles(s.marco); mapTt.style.display="block"; moveTt(e); })
+          .on("mousemove", moveTt)
+          .on("mouseleave", () => { mapTt.style.display="none"; })
+          .on("click", (e,f) => { const s=mapStats.get(featUb(f.properties)); if (s) { fRegion.value = fRegion.value===s.region?"ALL":s.region; render(); } });
+      }
+
+      const ranked = [...mapStats.values()].filter(x=>x.marco>0).sort((a,b)=>b.pct-a.pct);
+      mapList.innerHTML = ranked.map(x => `<div class="map-item ${selReg===x.region?"active":""}" data-r="${x.region}"><span>${x.region}</span><span class="badge ${x.pct>=40?"b-hi":x.pct>=15?"b-md":"b-lo"}">${x.pct.toFixed(1)}%</span></div>`).join("");
+      mapList.querySelectorAll(".map-item").forEach(el => el.addEventListener("click", () => { fRegion.value = fRegion.value===el.dataset.r?"ALL":el.dataset.r; render(); }));
+    }
+
+    function render() {
+      const rows = filtered();
+      const m = rows.reduce((a,r)=>a+r.marco,0), c = rows.reduce((a,r)=>a+r.cert,0), dv = rows.reduce((a,r)=>a+r.dev,0), sl = rows.reduce((a,r)=>a+r.saldo,0);
+      kMarco.textContent=soles(m); kRows.textContent=rows.length; kCert.textContent=soles(c); kPctCert.textContent=pctStr(c,m); kDev.textContent=soles(dv); kPctDev.textContent=pctStr(dv,m); kSaldo.textContent=soles(sl); kPctSaldo.textContent=pctStr(sl,m);
+
+      const sMap = new Map(); rows.forEach(r => { const o=sMap.get(r.sector)||{m:0,dv:0}; o.m+=r.marco; o.dv+=r.dev; sMap.set(r.sector,o); });
+      const sArr = [...sMap.entries()].map(([label,v])=>({label,...v})).sort((a,b)=>b.m-a.m);
+      if (chSec) chSec.destroy();
+      chSec = new Chart(chSector, { type:"bar", data:{ labels:sArr.map(x=>x.label.length>26?x.label.slice(0,26)+"…":x.label), datasets:[{label:"Marco (S/ M)",data:sArr.map(x=>+(x.m/1e6).toFixed(2)),backgroundColor:"#cbd5e1",borderRadius:4},{label:"Devengado (S/ M)",data:sArr.map(x=>+(x.dv/1e6).toFixed(2)),backgroundColor:"#0f766e",borderRadius:4}] }, options:{responsive:true,maintainAspectRatio:false,indexAxis:"y",plugins:{legend:{position:"top"}}} });
+
+      renderMap(rows);
+
+      const cMap = new Map(); rows.forEach(r => { const k=`${r.fecha||"S/F"} — ${r.disp}`; const o=cMap.get(k)||{label:k,ts:r.ts,disp:r.disp,m:0,dv:0}; o.m+=r.marco; o.dv+=r.dev; cMap.set(k,o); });
+      const cArr = [...cMap.values()].sort((a,b)=>(a.ts-b.ts)||a.disp.localeCompare(b.disp));
+      if (chCr) chCr.destroy();
+      chCr = new Chart(chCrono, { type:"line", data:{ labels:cArr.map(x=>x.label.length>42?x.label.slice(0,42)+"…":x.label), datasets:[{label:"Marco (S/ M)",data:cArr.map(x=>+(x.m/1e6).toFixed(2)),borderColor:"#64748b",backgroundColor:"rgba(148,163,184,0.16)",pointRadius:4,borderWidth:2.5,tension:0.25,fill:true},{label:"Devengado (S/ M)",data:cArr.map(x=>+(x.dv/1e6).toFixed(2)),borderColor:"#0f766e",pointRadius:4,borderWidth:2.5,tension:0.25}] }, options:{responsive:true,maintainAspectRatio:false,interaction:{mode:"index",intersect:false},scales:{x:{ticks:{maxRotation:40,minRotation:20,font:{size:10}}},y:{title:{display:true,text:"S/ millones"}}}} });
+
+      const q = tSearch.value.trim().toLowerCase(), pf = tPliego.value, gMap = new Map();
+      rows.forEach(r => { const k=`${r.pliego}__${r.actividad}`; const g=gMap.get(k)||{pliego:r.pliego,actividad:r.actividad,marco:0,cert:0,dev:0,saldo:0}; g.marco+=r.marco; g.cert+=r.cert; g.dev+=r.dev; g.saldo+=r.saldo; gMap.set(k,g); });
+      let arr = [...gMap.values()].map(g=>({...g,pct:g.marco>0?(g.dev/g.marco)*100:0}));
+      if (pf!=="ALL") arr = arr.filter(x=>x.pliego===pf);
+      if (q) arr = arr.filter(x=>x.pliego.toLowerCase().includes(q)||x.actividad.toLowerCase().includes(q));
+      arr.sort((a,b)=>typeof a[sortCol]==="string"?(sortAsc?a[sortCol].localeCompare(b[sortCol]):b[sortCol].localeCompare(a[sortCol])):(sortAsc?a[sortCol]-b[sortCol]:b[sortCol]-a[sortCol]));
+
+      tBody.innerHTML = arr.map(x=>`<tr><td><strong>${x.pliego}</strong></td><td>${x.actividad}</td><td class="num">${soles(x.marco)}</td><td class="num">${soles(x.cert)}</td><td class="num">${soles(x.dev)}</td><td class="num">${soles(x.saldo)}</td><td class="num"><span class="badge ${x.pct>=40?"b-hi":x.pct>=15?"b-md":"b-lo"}">${x.pct.toFixed(1)}%</span></td></tr>`).join("");
+      const tm=arr.reduce((s,x)=>s+x.marco,0), tc=arr.reduce((s,x)=>s+x.cert,0), tdv=arr.reduce((s,x)=>s+x.dev,0), tsl=arr.reduce((s,x)=>s+x.saldo,0);
+      tFoot.innerHTML = `<tr><td colspan="2">Total (${arr.length} filas)</td><td class="num">${soles(tm)}</td><td class="num">${soles(tc)}</td><td class="num">${soles(tdv)}</td><td class="num">${soles(tsl)}</td><td class="num">${pctStr(tdv,tm)}</td></tr>`;
+      tCount.textContent = `${arr.length} combinaciones Pliego × Actividad`;
+    }
+
+    document.querySelectorAll("th[data-col]").forEach(th => th.addEventListener("click", () => { const c=th.dataset.col; sortAsc = sortCol===c ? !sortAsc : (c==="pliego"||c==="actividad"); sortCol=c; render(); }));
+    ["fSector","fRegion","fProg","fTipo","fCat","tPliego"].forEach(id => document.getElementById(id).addEventListener("change", render));
+    tSearch.addEventListener("input", render);
+
+    (function loadGeo() {
+      const urls = ["./peru_departamental_simple.geojson", "https://raw.githubusercontent.com/juaneladio/peru-geojson/master/peru_departamental_simple.geojson"];
+      let i = 0;
+      const next = () => { if (i>=urls.length) { mapSub.textContent="No se pudo cargar el GeoJSON"; return; } fetch(urls[i++],{cache:"force-cache"}).then(r=>r.ok?r.json():Promise.reject()).then(gj=>{ if(gj&&gj.features){ geoData=gj; mapSub.textContent="Porcentaje devengado sobre marco presupuestal (GeoJSON) · Clic para filtrar"; renderMap(filtered()); } else next(); }).catch(next); };
+      next();
+    })();
+
+    fetch("./fen_2026_limpio.csv", {cache:"no-store"})
+      .then(r => { if (!r.ok) throw new Error("HTTP "+r.status); return r.text(); })
+      .then(txt => { Papa.parse(txt, { header:true, skipEmptyLines:true, complete: res => { records = parseCsv(res.data||[]); fillSelects(); render(); statusTxt.textContent = "Base Ejecución del Gasto de Emergencias - FEN 2026 - MEF"; } }); })
+      .catch(err => { statusTxt.textContent = "Error cargando fen_2026_limpio.csv: " + err.message; });
+  </script>
+</body>
+</html>
